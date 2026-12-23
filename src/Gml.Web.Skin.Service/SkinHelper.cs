@@ -10,10 +10,11 @@ public abstract class SkinHelper
 {
     private const string DefaultSkinName = "default.png";
 
-    // Minecraft usernames are 1-16 chars of [A-Za-z0-9_]; the extra couple chars and
-    // hyphen give slack for the "s-"/"c-" texture-endpoint prefixes without opening up
-    // path separators or traversal sequences.
-    private static readonly Regex ValidUserNamePattern = new("^[A-Za-z0-9_-]{1,32}$", RegexOptions.Compiled);
+    // Mojang names are 1-16 chars of [A-Za-z0-9_], but names here come from the launcher's auth
+    // service and may contain hyphens and dots ("alone.bit"). The name becomes a file name, so a
+    // dot is only allowed between two other characters: no "..", no hidden files, no separators.
+    private static readonly Regex ValidUserNamePattern =
+        new(@"\A(?=.{1,32}\z)[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\z", RegexOptions.Compiled);
 
     /// <summary>
     /// Strips a leading "s-"/"c-" texture-endpoint prefix if present, then validates the
